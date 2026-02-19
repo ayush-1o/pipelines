@@ -1,0 +1,23 @@
+FROM python:3.11-slim
+
+# Install system deps
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    git \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install Python tools
+RUN pip install --no-cache-dir \
+    pytest \
+    pytest-json-report \
+    ruff \
+    autopep8
+
+# Create unprivileged user
+RUN useradd -m -u 1000 sandbox
+USER sandbox
+WORKDIR /workspace
+
+# Copy the inner-mode runner
+COPY --chown=sandbox:sandbox run_tests_in_sandbox.py /run_tests_in_sandbox.py
+
+ENTRYPOINT ["python3", "/run_tests_in_sandbox.py"]
